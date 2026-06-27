@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>言い訳道場 〜上司の詰めをかわせ〜</title>
+<style>
+:root {
+  --sb:#1b1929; --sb-hover:#2a2040; --sb-act:#3d2f4f;
+  --bg:#1e2024; --bg2:#26282d; --border:#38393d;
+  --txt:#d1d2d3; --muted:#7a7b7d;
+  --purple:#7c5cbf; --purple-l:#9d7de8;
+  --red:#e74c3c; --green:#1ab394; --gold:#f0c040;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background:#111;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  color:var(--txt); min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ── 起動スプラッシュ ── */
+#boot {
+  position:fixed; inset:0; z-index:1000;
+  background:linear-gradient(160deg,#241d38,#1b1929);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+  transition:opacity .5s ease;
+}
+#boot.hide { opacity:0; pointer-events:none; }
+#boot-logo {
+  width:96px; height:96px; border-radius:24px;
+  background:linear-gradient(145deg,var(--purple),#5b3aa0);
+  display:flex; align-items:center; justify-content:center; font-size:48px;
+  box-shadow:0 12px 40px rgba(124,92,191,.5);
+  animation:boot-pop .6s cubic-bezier(.18,.9,.3,1.5), boot-float 2.4s ease-in-out .6s infinite;
+}
+@keyframes boot-pop { 0%{transform:scale(.3);opacity:0} 60%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+@keyframes boot-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+#boot-name { font-size:24px; font-weight:900; color:#fff; letter-spacing:2px;
+  opacity:0; animation:boot-fade .5s ease .35s forwards; }
+#boot-sub { font-size:12px; color:var(--muted); opacity:0; animation:boot-fade .5s ease .6s forwards;
+  min-height:16px; }
+@keyframes boot-fade { to{opacity:1} }
+#boot-bar { width:180px; height:4px; background:rgba(255,255,255,.1); border-radius:3px; overflow:hidden;
+  opacity:0; animation:boot-fade .4s ease .5s forwards; }
+#boot-bar i { display:block; height:100%; width:0; border-radius:3px;
+  background:linear-gradient(90deg,var(--purple-l),var(--gold));
+  animation:boot-load 1.7s ease .55s forwards; }
+@keyframes boot-load { 0%{width:0} 100%{width:100%} }
+#app { opacity:0; transform:scale(.97); transition:opacity .5s ease,transform .5s ease; }
+#app.ready { opacity:1; transform:scale(1); }
+#app {
+  width:880px; height:680px; display:flex;
+  background:var(--bg); border-radius:10px; overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,.8);
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  width:208px; flex-shrink:0; background:var(--sb);
+  display:flex; flex-direction:column; overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,.06); user-select:none;
+}
+#sidebar::-webkit-scrollbar { width:5px; }
+#sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:3px; }
+#ws-name {
+  padding:13px 12px 11px; font-weight:800; font-size:14px; color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; gap:8px; flex-shrink:0;
+}
+.ws-icon { width:26px; height:26px; border-radius:6px; background:var(--purple);
+  display:flex; align-items:center; justify-content:center; font-size:13px; }
+.sb-section { padding:11px 0 3px; flex-shrink:0; }
+.sb-lbl { padding:0 12px 4px; font-size:10px; font-weight:700;
+  color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+.sb-item { padding:4px 12px; font-size:12.5px; color:rgba(255,255,255,.55);
+  display:flex; align-items:center; gap:7px; cursor:pointer; }
+.sb-item:hover { background:var(--sb-hover); color:rgba(255,255,255,.85); }
+.sb-item.active { background:var(--sb-act); color:#fff; font-weight:500; }
+.dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--green); }
+.dot.angry { background:var(--red); animation:angrypulse 1s infinite; }
+.dot.grey { background:#555; }
+@keyframes angrypulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+
+/* memo */
+#memo { margin:6px 10px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07);
+  border-radius:8px; padding:9px 10px; flex-shrink:0; }
+#memo .memo-h { font-size:10px; font-weight:800; color:var(--gold); letter-spacing:.5px; margin-bottom:6px; }
+.memo-line { font-size:10.5px; line-height:1.7; color:rgba(255,255,255,.7); }
+.memo-line.good b { color:var(--green); } .memo-line.bad b { color:var(--red); }
+.memo-line.combo b { color:var(--gold); }
+
+#session-box { margin:6px 10px 12px; padding:10px; font-size:11px; color:var(--muted);
+  background:rgba(124,92,191,.08); border:1px solid rgba(124,92,191,.2);
+  border-radius:8px; line-height:1.9; flex-shrink:0; }
+#session-box .sh { font-weight:800; color:var(--purple-l); font-size:11px; margin-bottom:3px; }
+#session-box b { color:#fff; font-size:14px; }
+
+/* ── Main ── */
+#main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+#hdr { padding:9px 18px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; background:var(--bg); flex-shrink:0; }
+#hdr-av { width:32px; height:32px; border-radius:6px; background:#6b5848;
+  display:flex; align-items:center; justify-content:center; font-size:18px; }
+#hdr-info { flex:1; }
+#hdr-name { font-weight:700; font-size:14px; }
+#hdr-sub { font-size:11px; color:var(--muted); margin-top:1px; display:flex; align-items:center; gap:4px; }
+#round-pill { background:rgba(124,92,191,.2); color:var(--purple-l); border:1px solid rgba(124,92,191,.4);
+  border-radius:20px; padding:4px 12px; font-size:12px; font-weight:700; }
+#timer { background:var(--bg2); border:1px solid var(--border); border-radius:20px;
+  padding:5px 14px; font-size:15px; font-weight:700; color:#fff;
+  font-variant-numeric:tabular-nums; min-width:54px; text-align:center;
+  transition:color .3s,border-color .3s; }
+#timer.warn { color:#f39c12; border-color:#f39c12; }
+#timer.danger { color:var(--red); border-color:var(--red); animation:flash .5s infinite alternate; }
+@keyframes flash { from{opacity:1} to{opacity:.3} }
+
+.screen { display:none; flex-direction:column; flex:1; overflow:hidden; }
+.screen.active { display:flex; }
+.screen.scroll { overflow-y:auto; }
+.screen.scroll::-webkit-scrollbar { width:6px; }
+.screen.scroll::-webkit-scrollbar-thumb { background:rgba(255,255,255,.15); border-radius:3px; }
+
+/* ════ TITLE ════ */
+#title-screen { align-items:center; justify-content:center; gap:18px; padding:24px; }
+.intro-bubble { background:var(--bg2); border-radius:10px; padding:18px 22px; max-width:490px; width:100%; }
+.bubble-hdr { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.bubble-av { width:34px; height:34px; border-radius:7px; display:flex;
+  align-items:center; justify-content:center; font-size:19px; }
+.bubble-av.mate { background:#2a7a55; } .bubble-av.boss { background:#6b5848; }
+.bubble-name { font-weight:700; font-size:14px; color:#5dd6a0; }
+.bubble-time { font-size:11px; color:var(--muted); margin-top:1px; }
+.bubble-txt { font-size:13.5px; line-height:1.8; color:var(--txt); }
+.bubble-txt em { color:var(--gold); font-style:normal; font-weight:600; }
+.title-hint { font-size:11.5px; color:var(--muted); text-align:center; line-height:1.7; }
+
+/* ════ CHAT (play & result) ════ */
+.msg { display:flex; gap:9px; padding:3px 0; }
+.msg-av { width:34px; height:34px; border-radius:7px; display:flex;
+  align-items:center; justify-content:center; font-size:18px; flex-shrink:0; margin-top:2px; }
+.msg-av.boss { background:#6b5848; } .msg-av.player { background:var(--purple); } .msg-av.mate { background:#2a7a55; }
+.msg-body { flex:1; }
+.msg-hdr { display:flex; align-items:baseline; gap:7px; margin-bottom:2px; }
+.msg-name { font-weight:700; font-size:14px; }
+.msg-name.boss { color:#c8b59a; } .msg-name.player { color:var(--purple-l); } .msg-name.mate { color:#5dd6a0; }
+.msg-time { font-size:11px; color:var(--muted); }
+.msg-txt { font-size:15px; line-height:1.55; }
+.msg-txt.excuse { background:#2f2b45; border-left:3px solid var(--purple);
+  border-radius:0 8px 8px 0; padding:7px 12px; font-weight:600; color:#fff; display:inline-block; }
+
+/* メッセージのシュポっとポップイン */
+@keyframes pop-in {
+  0%   { opacity:0; transform:translateY(10px) scale(.8); }
+  55%  { opacity:1; transform:translateY(0) scale(1.04); }
+  100% { transform:scale(1); }
+}
+.pop { animation:pop-in .34s cubic-bezier(.18,.9,.3,1.5); transform-origin:left center; }
+/* タイピング中ドット */
+.typing { display:inline-flex; gap:4px; padding:4px 2px; }
+.typing span { width:6px; height:6px; border-radius:50%; background:var(--muted); animation:typing 1s infinite; }
+.typing span:nth-child(2){ animation-delay:.15s; }
+.typing span:nth-child(3){ animation-delay:.3s; }
+@keyframes typing { 0%,60%,100%{opacity:.3;transform:translateY(0)} 30%{opacity:1;transform:translateY(-3px)} }
+
+#chat-area { padding:12px 18px 6px; display:flex; flex-direction:column; gap:2px; flex-shrink:0; }
+#preview-bubble { background:#2f2b45; border-left:3px solid var(--purple);
+  border-radius:0 8px 8px 0; padding:8px 13px; font-size:16px; font-weight:600;
+  color:#fff; min-height:38px; }
+#preview-bubble.ph { color:rgba(255,255,255,.25); font-size:13px; font-weight:400; font-style:italic; }
+
+.sec-lbl { font-size:10px; color:var(--muted); letter-spacing:2px;
+  text-transform:uppercase; font-weight:600; padding:7px 18px 3px;
+  display:flex; justify-content:space-between; }
+.sec-lbl .count { color:var(--purple-l); }
+#sentence-area { margin:0 18px; min-height:80px; background:rgba(255,255,255,.03);
+  border:1px dashed rgba(255,255,255,.12); border-radius:8px; padding:7px 9px;
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center; position:relative;
+  transition:border-color .2s,background .2s; }
+#sentence-area.drag-over { border-color:var(--purple); background:rgba(124,92,191,.07); }
+#sent-ph { position:absolute; left:12px; pointer-events:none; color:rgba(255,255,255,.15); font-size:12px; }
+#hand-area { padding:4px 14px 6px; display:flex; gap:6px; align-items:flex-start;
+  justify-content:center; flex-wrap:nowrap; overflow-x:auto; flex-shrink:0; }
+#hand-area::-webkit-scrollbar { height:4px; }
+#hand-area::-webkit-scrollbar-thumb { background:rgba(255,255,255,.15); border-radius:2px; }
+#btm-bar { padding:7px 18px 10px; display:flex; justify-content:space-between;
+  align-items:center; border-top:1px solid var(--border); flex-shrink:0; }
+#hint { font-size:10px; color:var(--muted); }
+
+/* ════ RESULT ════ */
+#result-screen { padding:0; }
+#result-thread { padding:14px 18px 6px; display:flex; flex-direction:column; gap:2px;
+  border-bottom:1px solid var(--border); }
+#verdict { padding:14px 18px; display:flex; gap:16px; align-items:center; }
+#grade-badge { width:88px; height:88px; border-radius:14px; flex-shrink:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-weight:900; color:#1a0a00; box-shadow:0 6px 20px rgba(0,0,0,.5); }
+#grade-letter { font-size:42px; line-height:1; }
+#grade-score { font-size:13px; font-weight:700; margin-top:2px; }
+#verdict-right { flex:1; }
+#verdict-title { font-size:20px; font-weight:800; margin-bottom:4px; }
+#verdict-title.clear { color:var(--green); }
+#verdict-title.fail { color:var(--red); }
+#verdict-sub { font-size:12px; color:var(--muted); line-height:1.6; }
+
+#feedback { padding:0 18px 8px; }
+#feedback h3 { font-size:11px; color:var(--muted); letter-spacing:2px;
+  text-transform:uppercase; margin:8px 0 6px; }
+.fb-item { font-size:13px; line-height:1.5; padding:5px 10px; border-radius:6px;
+  margin-bottom:5px; display:flex; gap:8px; align-items:flex-start; }
+.fb-item.good { background:rgba(26,179,148,.1); border-left:3px solid var(--green); }
+.fb-item.bad  { background:rgba(231,76,60,.1);  border-left:3px solid var(--red); }
+.fb-item.star { background:rgba(240,192,64,.12); border-left:3px solid var(--gold); }
+.fb-item .pts { font-weight:800; font-variant-numeric:tabular-nums; flex-shrink:0; min-width:32px; }
+.fb-item.good .pts { color:var(--green); } .fb-item.bad .pts { color:var(--red); } .fb-item.star .pts { color:var(--gold); }
+.tip-box { background:rgba(240,192,64,.08); border:1px solid rgba(240,192,64,.25);
+  border-radius:8px; padding:11px 14px; margin:6px 0; font-size:13px; line-height:1.7; }
+.tip-box b { color:var(--gold); }
+
+#final-summary { margin:6px 18px 4px; padding:16px; border-radius:10px;
+  background:linear-gradient(135deg,rgba(124,92,191,.18),rgba(240,192,64,.12));
+  border:1px solid rgba(240,192,64,.3); text-align:center; display:none; }
+#final-summary h3 { font-size:13px; color:var(--gold); letter-spacing:1px; margin-bottom:8px; }
+#final-total { font-size:40px; font-weight:900; color:#fff; }
+#final-total span { font-size:18px; color:var(--muted); }
+#final-rank { font-size:15px; font-weight:700; margin-top:6px; }
+#final-detail { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6; }
+#yamada-final { margin-top:12px; text-align:left; background:rgba(42,122,85,.12);
+  border:1px solid rgba(45,122,85,.3); border-radius:8px; padding:10px 12px; }
+
+#final-image { margin-top:14px; }
+#fimg-caption { font-size:14px; font-weight:700; color:#fff; margin-bottom:8px; }
+#fimg-wrap { position:relative; width:300px; max-width:100%; margin:0 auto; aspect-ratio:1/1;
+  border-radius:12px; overflow:hidden; background:rgba(0,0,0,.25);
+  box-shadow:0 8px 28px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; }
+#fimg-status { position:absolute; font-size:12px; color:var(--muted); display:flex;
+  align-items:center; gap:8px; }
+#fimg-status::before { content:''; width:16px; height:16px; border:2px solid rgba(255,255,255,.2);
+  border-top-color:var(--purple-l); border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+#fimg { width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .6s ease; }
+#fimg.loaded { opacity:1; }
+
+#result-acts { padding:8px 18px 14px; display:flex; gap:8px; border-top:1px solid var(--border); }
+
+/* Buttons */
+.btn { border:none; border-radius:5px; font-family:inherit; cursor:pointer;
+  font-weight:600; font-size:13px; padding:8px 18px; transition:filter .15s,transform .1s; }
+.btn:hover { filter:brightness(1.12); } .btn:active { transform:scale(.97); }
+.btn-start { background:#1d9bd1; color:#fff; font-size:16px; padding:12px 36px; }
+.btn-send { background:var(--purple); color:#fff; }
+.btn-kuten { background:var(--bg2); color:var(--txt); border:1px solid var(--border); }
+.btn-llm { background:var(--bg2); color:var(--muted); border:1px solid var(--border);
+  font-size:13px; padding:8px 22px; }
+.btn-llm.on { background:#15414a; color:#5dd6e3; border-color:#2a8a9a; }
+.btn-redraw { background:var(--bg2); color:#5dd6e3; border:1px solid #2a6b78;
+  font-size:11px; padding:3px 10px; }
+.btn-redraw.active { background:#1d9bd1; color:#fff; border-color:#1d9bd1; }
+.btn-redraw:disabled { opacity:.4; cursor:default; }
+.sec-lbl { align-items:center; }
+/* 文の区切り（句点）チップ */
+.brk-chip { width:26px; height:106px; flex-shrink:0; position:relative;
+  display:flex; align-items:flex-end; justify-content:center; cursor:default; }
+.brk-chip .bar { position:absolute; top:8px; bottom:8px; left:50%; width:0;
+  border-left:2px dashed rgba(157,125,232,.7); }
+.brk-chip .maru { width:14px; height:14px; border-radius:50%; background:var(--purple);
+  color:#fff; font-size:10px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:6px; z-index:1; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.brk-chip .rmbtn { top:-2px; right:-2px; opacity:0; }
+.brk-chip:hover .rmbtn { opacity:1; }
+.btn-gen { background:#7c3aed; color:#fff; } .btn-gen:disabled { opacity:.4; cursor:wait; }
+.btn-primary { background:var(--purple); color:#fff; }
+.btn-secondary { background:var(--bg2); color:var(--txt); border:1px solid var(--border); }
+
+/* Cards */
+.card { width:82px; height:116px; border-radius:8px; position:relative;
+  cursor:pointer; user-select:none; flex-shrink:0; box-shadow:0 3px 8px rgba(0,0,0,.45);
+  transition:transform .15s,box-shadow .15s; }
+.card.redraw-target { outline:2px dashed #1d9bd1; outline-offset:2px; }
+.card.redraw-target:hover { transform:translateY(-6px); }
+.card:hover:not(.in-sentence) { transform:translateY(-10px) rotate(2deg);
+  box-shadow:0 12px 24px rgba(0,0,0,.55); z-index:10; }
+.card.in-sentence:hover { transform:translateY(-4px); }
+.card.dragging { opacity:.3; }
+.card.t-フレーズ { background:linear-gradient(150deg,#fff0f0,#ffd8d8); border:1.5px solid #f5b0b0; }
+.card.t-名詞     { background:linear-gradient(150deg,#eef4ff,#d8e8ff); border:1.5px solid #a8c0f0; }
+.card.t-動詞     { background:linear-gradient(150deg,#efffef,#d0f0d8); border:1.5px solid #80c890; }
+.card.t-形容詞   { background:linear-gradient(150deg,#fffde0,#fff5a0); border:1.5px solid #d4c040; }
+.card.t-転嫁     { background:linear-gradient(150deg,#fff3e6,#ffddb0); border:1.5px solid #d09850; }
+.card.t-助詞     { background:linear-gradient(150deg,#f5e6ff,#e4c0ff); border:1.5px solid #b870e0; }
+.card.t-熟語     { background:linear-gradient(150deg,#fff8e0,#ffe8a0); border:2px solid #e0b020;
+  box-shadow:0 3px 8px rgba(224,176,32,.45); }
+.card .tbanner { position:absolute; top:0; left:0; right:0; height:16px;
+  display:flex; align-items:center; justify-content:center; font-size:8px;
+  font-weight:700; letter-spacing:.5px; color:rgba(0,0,0,.45); border-radius:6px 6px 0 0; }
+.card.t-フレーズ .tbanner { background:rgba(220,60,60,.15); }
+.card.t-名詞 .tbanner { background:rgba(50,140,220,.15); }
+.card.t-動詞 .tbanner { background:rgba(40,190,100,.15); }
+.card.t-形容詞 .tbanner { background:rgba(220,190,20,.2); }
+.card.t-転嫁 .tbanner { background:rgba(210,120,30,.2); }
+.card.t-助詞 .tbanner { background:rgba(150,70,200,.2); }
+.card.t-熟語 .tbanner { background:rgba(224,176,32,.3); color:rgba(0,0,0,.6); }
+.card .ch { position:absolute; top:50%; left:10%; right:10%; height:1px; background:rgba(0,0,0,.07); transform:translateY(-50%); }
+.card .cv { position:absolute; left:50%; top:20%; bottom:6%; width:1px; background:rgba(0,0,0,.07); transform:translateX(-50%); }
+.card .ri { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:22px; height:22px; border:1.5px solid rgba(0,0,0,.12); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:12px; color:rgba(0,0,0,.18); pointer-events:none; }
+.word { position:absolute; font-weight:700; color:#1a0808; max-width:38px;
+  line-height:1.12; word-break:break-word; text-align:center; padding:1px 2px; border-radius:3px;
+  transition:background .15s,box-shadow .15s; }
+.word.combo-word { color:#7a4a00; }
+.word.nw { top:18px; left:2px; text-align:left; }
+.word.ne { top:18px; right:2px; text-align:right; }
+.word.sw { bottom:2px; left:2px; text-align:left; }
+.word.se { bottom:2px; right:2px; text-align:right; }
+.word.active { background:rgba(255,210,0,.55); box-shadow:0 0 7px rgba(255,200,0,.45);
+  color:#1a0800; z-index:2; }
+.word.active.combo-word { background:rgba(255,170,0,.7); }
+.rmbtn { position:absolute; top:-6px; right:-6px; width:15px; height:15px; background:var(--red);
+  color:#fff; border:none; border-radius:50%; font-size:8px; cursor:pointer; display:flex;
+  align-items:center; justify-content:center; opacity:0; transition:opacity .15s; z-index:20;
+  box-shadow:0 2px 4px rgba(0,0,0,.4); }
+.card:hover .rmbtn { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- 起動スプラッシュ -->
+<div id="boot">
+  <div id="boot-logo">💼</div>
+  <div id="boot-name">言い訳道場</div>
+  <div id="boot-sub" data-msg>サーバーに接続しています…</div>
+  <div id="boot-bar"><i></i></div>
+</div>
+
+<div id="app">
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div id="ws-name"><div class="ws-icon">💼</div>言い訳道場</div>
+  <div class="sb-section">
+    <div class="sb-lbl">レッスン</div>
+    <div class="sb-item"><span style="font-size:12px">#</span>基礎編</div>
+    <div class="sb-item active"><span style="font-size:12px">#</span>実戦・上司の詰め</div>
+    <div class="sb-item"><span style="font-size:12px">#</span>謝罪の作法</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-lbl">メンバー</div>
+    <div class="sb-item active"><div class="dot grey"></div>課長・黒岩</div>
+    <div class="sb-item"><div class="dot"></div>山田（同期）</div>
+  </div>
+
+  <div id="memo">
+    <div class="memo-h">📋 採点メモ（攻略のコツ）</div>
+    <div class="memo-line good" style="color:#fff;margin-bottom:3px">コツ：<b style="color:var(--gold)">切り出し→状況→ひと言</b></div>
+    <div class="memo-line good"><b>◎</b> 名詞に合う助詞を（渋滞<b>で</b>○／渋滞<b>を</b>✕）</div>
+    <div class="memo-line good"><b>◎</b> 会話的でOK（言いかけも自然）</div>
+    <div class="memo-line good"><b>◎</b> 謝る・人のせい・挽回策…切り口自由</div>
+    <div class="memo-line good"><b>。</b> 言い切りは1文に1つ。続けるなら区切る</div>
+    <div class="memo-line combo"><b>★</b> 金色の熟語カード2枚を隣に並べる</div>
+    <div class="memo-line bad"><b>✕</b> 助詞で始める／助詞の連続</div>
+    <div class="memo-line bad"><b>✕</b> 名詞に合わない助詞（コロケ崩れ）</div>
+    <div class="memo-line bad"><b>✕</b> ます＋ます等、言い切りの重複</div>
+  </div>
+
+  <div id="session-box">
+    <div class="sh">📊 今回のセッション（全3問）</div>
+    問題: <b id="round-now">1</b> / 3<br>
+    合計点: <b id="total-score">0</b><br>
+    クリア数: <b id="total-clear">0</b>
+  </div>
+</div>
+
+<!-- Main -->
+<div id="main">
+  <div id="hdr">
+    <div id="hdr-av">👨‍🦲</div>
+    <div id="hdr-info">
+      <div id="hdr-name">課長・黒岩</div>
+      <div id="hdr-sub"><span class="dot grey" style="width:6px;height:6px"></span>冷静に詰めています</div>
+    </div>
+    <div id="round-pill">1問目 / 3</div>
+    <div id="timer">40</div>
+  </div>
+
+  <!-- TITLE -->
+  <div id="title-screen" class="screen active">
+    <div class="intro-bubble">
+      <div class="bubble-hdr">
+        <div class="bubble-av mate">😏</div>
+        <div><div class="bubble-name">山田（同期）</div><div class="bubble-time">今日 8:55</div></div>
+      </div>
+      <div class="bubble-txt">
+        おい、ヤバいぞ…！さっき<em>課長がお前のことでカンカン</em>に怒ってた。<br>
+        あの人、見た目は冴えないハゲ眼鏡のおっさんだけど、<em>言葉遣いには異常に厳しい</em>から気をつけろよ。<br>
+        特に<em>助詞の使い方</em>が変だと一気に機嫌が悪くなるぞ。<br>
+        ま、<em>内容はそれっぽかったら案外切り抜けられる</em>もんさ。<br><br>
+        全部で<em>3回</em>詰められるはずだ。カードを並べて、うまい言い訳を考えとけよ…！健闘を祈る。
+      </div>
+    </div>
+    <button class="btn btn-start" onclick="startSession()">▶ 3問チャレンジ開始</button>
+    <button class="btn btn-llm" id="llm-toggle" onclick="toggleLLM()">🤖 AI採点モード：OFF</button>
+    <div class="title-hint">
+      クリック: カード回転 ／ ドラッグ: 言い訳エリアへ ／ ✕: 手札に戻す<br>
+      助詞は名詞の後ろに置くのが基本。金色の熟語カードは2枚揃えると高得点！<br>
+      <span style="color:#5dd6e3">AI採点モード</span>：無料AIが文脈・コロケーションまで見て採点します（通信が必要・失敗時は自動で簡易採点）
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="play-screen" class="screen">
+    <div id="chat-area">
+      <div class="msg" id="boss-row">
+        <div class="msg-av boss">👨‍🦲</div>
+        <div class="msg-body">
+          <div class="msg-hdr"><span class="msg-name boss">課長・黒岩</span><span class="msg-time">今日 9:00</span></div>
+          <div class="msg-txt" id="boss-msg"></div>
+        </div>
+      </div>
+      <div class="msg">
+        <div class="msg-av player">🧑</div>
+        <div class="msg-body">
+          <div class="msg-hdr"><span class="msg-name player">あなた</span><span class="msg-time">入力中...</span></div>
+          <div id="preview-bubble" class="ph">（言い訳を並べてください…）</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec-lbl"><span>言い訳エリア（ドラッグして並べる）</span><span class="count" id="usedcount">0 枚使用</span></div>
+    <div id="sentence-area"><div id="sent-ph">カードをここにドラッグ →</div></div>
+    <div class="sec-lbl"><span>手 札（クリックで回転）</span>
+      <button class="btn btn-redraw" id="redraw-btn" onclick="toggleRedraw()">🔄 引き直し（残り2）</button>
+    </div>
+    <div id="hand-area"></div>
+    <div id="btm-bar">
+      <div id="hint">↻クリック回転 ／ ドラッグ移動 ／ ✕で手札に戻す</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-kuten" onclick="addBreak()">。 ここで文を区切る</button>
+        <button class="btn btn-send" onclick="endGame()">✔ この言い訳で提出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="screen scroll">
+    <div id="result-thread"></div>
+    <div id="verdict">
+      <div id="grade-badge"><div id="grade-letter">A</div><div id="grade-score">0点</div></div>
+      <div id="verdict-right">
+        <div id="verdict-title">判定</div>
+        <div id="verdict-sub"></div>
+      </div>
+    </div>
+    <div id="final-summary">
+      <h3>🏁 全3問 最終結果</h3>
+      <div id="final-total">0<span>/300点</span></div>
+      <div id="final-rank"></div>
+      <div id="final-detail"></div>
+      <div id="final-image">
+        <div id="fimg-caption"></div>
+        <div id="fimg-wrap">
+          <div id="fimg-status">課長との一幕を読み込み中…</div>
+          <img id="fimg" alt="結果イラスト">
+        </div>
+      </div>
+      <div id="yamada-final"></div>
+    </div>
+    <div id="feedback"></div>
+    <div id="result-acts">
+      <button class="btn btn-primary" id="next-btn" onclick="nextStep()">次の問題へ</button>
+      <button class="btn btn-secondary" onclick="showTitle()">タイトルへ</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ════════════ WORD DATA（テーマ別カード・会話的日本語） ════════════
+// 手札は 7 枚の「テーマカード」。各カードは自分のプールから毎回4語をランダムに引く（組み合わせは毎回変化）。
+// role = 採点用の役割。CARDS[i].roles でそのカードが出せる役割を定義。
+// 想定解（謝罪/転嫁/改善/はぐらかし）が必ず組めるよう、各カードに必要語を仕込んでから残りを埋める。
+
+const POOL = {
+  op:    ['すみません','申し訳ございません','実は','いやあ','正直','あの','ええと','お恥ずかしい話'],
+  n:     ['電車','寝坊','家族','体調','システム','渋滞','急な仕事','前の打ち合わせ','資料','確認','準備','引き継ぎ','子ども','回線','メール','道路工事'],
+  p:     ['が','を','に','は','で','と','の','って','から','まで','ので','けど'],   // 助詞・助動詞のみ（てにをは系）
+  pred:  ['遅れまして','立て込んでまして','急病で','トラブってまして','忘れてまして','手が回らず','バタバタしてまして','間に合わず','勘違いしてまして','把握できてなくて'],
+  end:   ['でした','かもです','となります','でして','です','ます','かと','と思います','ですかね','なんです'], // 文末で使いやすい
+  apo:   ['本当にすみません','反省してます','以後気をつけます','申し訳ないです','深く反省しております'],
+  imp:   ['今日中にやります','すぐ対応します','明日には出します','すぐ送ります','必ず挽回します','取り戻します','巻き返します'],
+  blame: ['先方が','部長が','システムが','前任者が','向こうが','担当が','上が','例の業者が'],
+  dodge: ['まあ','色々','なんやかんや','人生','そういう時期','流れで','タイミング','虫の知らせ','間が悪く'],
+};
+// テンプレ専用の小プール
+const OPENERS = ['すみません','申し訳ございません','実は','いやあ','正直'];
+const BPRED   = ['トラブってまして','確認漏れがありまして','対応が遅れてまして','把握できてなかったようで','連絡をくれなくて'];
+
+// カードの表示品詞（色）— role→disp
+const DISP = { op:'フレーズ', n:'名詞', p:'助詞', pred:'動詞', end:'動詞',
+  apo:'フレーズ', imp:'動詞', blame:'転嫁', dodge:'形容詞', combo:'熟語' };
+
+// 7枚のテーマカード定義：key=このカードが担う役割（複数可）/ label=バナー表示 / draw=このカードが引く役割群
+const CARD_DEFS = [
+  { hosts:['op'],          draw:['op']         },  // 切り出し
+  { hosts:['n'],           draw:['n']          },  // 状況・原因
+  { hosts:['p'],           draw:['p']          },  // てにをは（助詞のみ）★
+  { hosts:['pred'],        draw:['pred']       },  // ようす・説明
+  { hosts:['end'],         draw:['end']        },  // 文末しめ ★
+  { hosts:['blame','imp'], draw:['blame','imp']},  // 責任・挽回
+  { hosts:['dodge','apo'], draw:['dodge','apo']},  // はぐらかし・お詫び
+];
+function cardIndexForRole(role){ return CARD_DEFS.findIndex(d=>d.hosts.includes(role)); }
+
+// 謝罪・誠意を示す語（心証ボーナス用）
+const APOLOGY = new Set([ ...POOL.apo, 'すみません','申し訳ございません' ]);
+
+// 名詞ごとに「自然につく助詞」（コロケーション）。ここに無い助詞が続くと減点＋学習ヒント。
+const NOUN_P = {
+  '電車':['が','は','で'],   '渋滞':['に','で','が'],     '体調':['が','は','を'],
+  '家族':['が','は','に','の'],'システム':['が','は','で'], '通信':['が','は','で'],
+  '前の打ち合わせ':['が','は','で'], '急な仕事':['が','は','で'],
+  '準備':['が','を','は'],   '回線':['が','は','で'],     '資料':['を','が','の','は'],
+  '確認':['を','が','の'],   '引き継ぎ':['が','を','の','は'], '子ども':['が','は','の','を'],
+  'メール':['を','が','の','は'], '寝坊':['を','が','は'],  '道路工事':['が','で','の','は'],
+  '先約':['が','は','の'],   '誤解':['が','を','は'],
+};
+const LENIENT_P = ['が','は','を','の','で','に','と','から'];
+function allowedP(noun){ return NOUN_P[noun] || LENIENT_P; }
+
+// 述語ごとに「その項に付く助詞（格）」。名詞＋助詞のあとに続く述語を見て、文脈で正誤を判定する。
+const PRED_CASE = {
+  '遅れまして':['が','は','で'],   'はまってまして':['に','で'],   '優れず':['が','は'],
+  '急病で':['が','は'],            'トラブってまして':['が','は','で'], '立て込んでまして':['が','は','で'],
+  '入ってまして':['が','に','で'], '間に合わず':['が','は'],       '落ちてまして':['が','は'],
+  'してしまいまして':['を','が','は'], '忘れてまして':['を','が','は'], '勘違いしてまして':['を','が','は'],
+  '把握できてなくて':['を','が','は'], 'バタバタしてまして':['が','は','で'],
+};
+
+// 熟語コンボ：2枚を正しい順に隣り合わせると高得点
+const COMBOS = [
+  {id:'noppiki', a:'のっぴき', b:'ならない', full:'のっぴきならない'},
+  {id:'yamu',    a:'やむを',   b:'得ず',     full:'やむを得ず'},
+  {id:'isshin',  a:'一身上',   b:'の都合',   full:'一身上の都合'},
+  {id:'kuju',    a:'苦渋',     b:'の決断',   full:'苦渋の決断'},
+  {id:'heishin', a:'平身',     b:'低頭',     full:'平身低頭'},
+  {id:'fukakou', a:'不可抗力', b:'でして',   full:'不可抗力でして'},
+];
+
+let currentAnswers = [];   // この問題の想定解（プレイヤーには非表示）
+
+const TOPICS = [
+  {q:'なんで遅刻したんだ？',                    en:'Why were you late?'},
+  {q:'昨日締め切りの稟議書はどうなってる？',    en:'Where is the approval document due yesterday?'},
+  {q:'例の件、どう責任を取るつもりだ？',        en:'How will you take responsibility for that matter?'},
+  {q:'なんで一言も報告しなかったんだ？',        en:"Why didn't you report anything?"},
+  {q:'お客様からのクレーム、説明してみろ',      en:'Explain the customer complaint.'},
+  {q:'会議の資料、なぜ用意してないんだ？',      en:"Why didn't you prepare the meeting materials?"},
+  {q:'このミスはどう挽回するつもりだ？',        en:'How do you plan to recover from this mistake?'},
+  {q:'なんでメールに3日も返信しなかったんだ？', en:'Why no reply to the email for three days?'},
+  {q:'例の企画書、まだできてないのか？',        en:'Is the proposal still not finished?'},
+  {q:'プロジェクトの遅延、原因を説明しろ',      en:'Explain the cause of the project delay.'},
+  {q:'経費精算がずっと未提出だぞ、なぜだ？',    en:'Your expense report is long overdue. Why?'},
+  {q:'今日の朝礼、なぜ無断で休んだ？',          en:'Why did you skip the morning meeting?'},
+];
+
+// ════════════ STATE ════════════
+let hand=[], sentence=[], resultCards=[];
+let topic=null, timeLeft=40, timerId=null, isDone=false, uid=0;
+let round=1, totalScore=0, totalClear=0;
+let lastBoss={txt:'',cleared:false};
+let redrawsLeft=2, redrawMode=false;   // 手札の引き直し（1問につき2枚まで）
+let llmMode = (localStorage.getItem('iiwakeLLM')==='1');   // AI採点モード
+const POS=['nw','ne','se','sw'];
+const aw=c=>c.words[c.rot];
+const at=c=>c.types[c.rot];
+const ar=c=>c.roles[c.rot];
+const acombo=c=>c.combos[c.rot];
+const apart =c=>c.parts[c.rot];
+
+// ════════════ SESSION / FLOW ════════════
+function showTitle(){ clearInterval(timerId); resetTimer(); sw('title-screen'); }
+
+function startSession(){
+  round=1; totalScore=0; totalClear=0;
+  updateSession();
+  newRound();
+}
+function nextStep(){
+  if(round<3){ round++; updateSession(); newRound(); }
+  else { startSession(); }   // 3問終了後はもう一度最初から
+}
+function updateSession(){
+  document.getElementById('round-now').textContent=round;
+  document.getElementById('total-score').textContent=totalScore;
+  document.getElementById('total-clear').textContent=totalClear;
+  document.getElementById('round-pill').textContent=round+'問目 / 3';
+}
+
+function newRound(){
+  clearInterval(timerId);
+  hand=[]; sentence=[]; resultCards=[]; timeLeft=40; isDone=false; uid=0;
+  resetTimer();
+  topic = TOPICS[Math.floor(Math.random()*TOPICS.length)];
+
+  // 想定解を2〜3個生成 → それらが必ず組める手札を配る（各カード4語はランダムな組み合わせ）
+  const plan = buildScenario();
+  currentAnswers = plan.answers;          // 採点用（非表示）
+  hand = plan.cards.map((slots,i) => mkCard(shuffle(slots), i));   // i=テーマindex
+  shuffle(hand);
+
+  redrawsLeft=2; redrawMode=false; updateRedrawBtn();
+
+  sw('play-screen'); renderAll();
+  animateBossMessage();   // 上司のメッセージがシュポっと出てからタイマー開始
+}
+
+// ── 手札の引き直し ──
+function toggleRedraw(){
+  if(isDone || redrawsLeft<=0) return;
+  redrawMode=!redrawMode;
+  updateRedrawBtn(); renderHand();
+}
+function redrawCard(card){
+  if(redrawsLeft<=0 || card.defIdx<0) return;
+  const idx=hand.findIndex(c=>c.id===card.id);
+  if(idx<0) return;
+  hand[idx]=makeThemedCard(card.defIdx);   // 同じテーマで新しい4語に
+  redrawsLeft--;
+  if(redrawsLeft<=0) redrawMode=false;
+  updateRedrawBtn(); renderHand();
+}
+function updateRedrawBtn(){
+  const b=document.getElementById('redraw-btn'); if(!b) return;
+  b.textContent = `🔄 引き直し（残り${redrawsLeft}）`;
+  b.classList.toggle('active', redrawMode);
+  b.disabled = redrawsLeft<=0;
+}
+
+// ── 想定解（謝罪型/転嫁型/改善型/はぐらかし型）を生成し、7枚のテーマカードに仕込んで返す ──
+function buildScenario(){
+  // 状況ユニット（名詞＋助詞＋述語の意味の通る塊）をその場で選ぶ
+  const situ = pick([
+    {n:'電車', p:'が', pred:'遅れまして'},
+    {n:'渋滞', p:'に', pred:'はまってまして'},
+    {n:'体調', p:'が', pred:'優れず'},
+    {n:'家族', p:'が', pred:'急病で'},
+    {n:'システム', p:'が', pred:'トラブってまして'},
+    {n:'前の打ち合わせ', p:'が', pred:'立て込んでまして'},
+    {n:'急な仕事', p:'が', pred:'入ってまして'},
+    {n:'準備', p:'が', pred:'間に合わず'},
+    {n:'回線', p:'が', pred:'落ちてまして'},
+  ]);
+  // 各想定解は「1カードにつき1トークン」になるよう role を重複させない
+  const TEMPL = {
+    apology: [ {role:'op',w:pick(OPENERS)}, {role:'n',w:situ.n}, {role:'p',w:situ.p}, {role:'pred',w:situ.pred}, {role:'apo',w:pick(POOL.apo)} ],
+    blame:   [ {role:'op',w:pick(OPENERS)}, {role:'blame',w:pick(POOL.blame)}, {role:'pred',w:pick(BPRED)}, {role:'apo',w:pick(POOL.apo)} ],
+    improve: [ {role:'n',w:situ.n}, {role:'p',w:situ.p}, {role:'pred',w:situ.pred}, {role:'imp',w:pick(POOL.imp)} ],
+    dodge:   [ {role:'op',w:pick(['いやあ','まあ','正直'])}, {role:'dodge',w:pick(POOL.dodge)}, {role:'end',w:pick(['でして','なんです','ということで'])} ],
+  };
+  const types = shuffle(['apology','blame','improve','dodge']).slice(0, 3);  // 4型から3つ
+  const answers = types.map(t => TEMPL[t]);
+
+  // 各カードに「仕込み語」（想定解が必要とする語）を集約
+  const seeds = CARD_DEFS.map(()=>new Set());
+  for(const ans of answers){
+    for(const tok of ans){
+      const ci = cardIndexForRole(tok.role);
+      if(ci>=0) seeds[ci].add(tok.w);
+    }
+  }
+  // 各カードを4語に：仕込み語＋同テーマのランダム穴埋め
+  const cards = CARD_DEFS.map((def, ci)=>{
+    const slots=[]; const used=new Set();
+    // 仕込み語（role は hosts のうち、その語を要求した role を尊重）
+    [...seeds[ci]].slice(0,4).forEach(w=>{
+      const role = roleOfSeed(def, w, answers);
+      slots.push({role, w}); used.add(w);
+    });
+    // 残りを同テーマからランダムに（毎回変わる）
+    while(slots.length<4){
+      const role = pick(def.draw);
+      const w = pick(POOL[role]);
+      if(!used.has(w)){ slots.push({role, w, fill:true}); used.add(w); }
+    }
+    return slots;
+  });
+
+  // 20%で熟語コンボを埋め草スロットに差し込む（余興）
+  if(Math.random()<0.2) injectCombo(cards);
+  return { answers, cards };
+}
+// 仕込み語 w が想定解中で持っていた role を特定（無ければカードの代表 role）
+function roleOfSeed(def, w, answers){
+  for(const ans of answers) for(const tok of ans) if(tok.w===w && def.hosts.includes(tok.role)) return tok.role;
+  return def.hosts[0];
+}
+// 埋め草スロットを2枚の別カードで熟語の対に置き換え（助詞・文末カードは純粋に保つため除外）
+function injectCombo(cards){
+  const cb=pick(COMBOS);
+  const pure=new Set([cardIndexForRole('p'), cardIndexForRole('end')]);
+  const slots=[];
+  cards.forEach((c,ci)=>{ if(pure.has(ci))return; c.forEach((s,si)=>{ if(s.fill) slots.push([ci,si]); }); });
+  shuffle(slots);
+  let a=null,b=null;
+  for(const [ci,si] of slots){ if(a===null){ a=[ci,si]; } else if(ci!==a[0]){ b=[ci,si]; break; } }
+  if(a&&b){
+    cards[a[0]][a[1]]={role:'combo', w:cb.a, combo:cb.id, part:0};
+    cards[b[0]][b[1]]={role:'combo', w:cb.b, combo:cb.id, part:1};
+  }
+}
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function animateBossMessage(){
+  const row=document.getElementById('boss-row');
+  const msg=document.getElementById('boss-msg');
+  // まず吹き出しがポップイン → タイピング中ドット表示
+  msg.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';
+  row.classList.remove('pop'); void row.offsetWidth; row.classList.add('pop');
+  // 少し待ってメッセージ本文をシュポっと表示し、タイマー開始
+  setTimeout(()=>{
+    msg.textContent=topic.q;
+    msg.classList.remove('pop'); void msg.offsetWidth; msg.classList.add('pop');
+    startTimer();
+  }, 750);
+}
+
+function mkCard(words, defIdx){
+  // words: [{role, w, combo?, part?}, ...]（4語、ランダムな組み合わせ）
+  const roles=words.map(w=>w.role);
+  const types=words.map(w=>DISP[w.role]||'名詞');     // カード色用の表示品詞
+  const freq={}; types.forEach(t=>freq[t]=(freq[t]||0)+1);
+  const dom=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+  return {
+    id:uid++, dom, rot:0, defIdx:(defIdx===undefined?-1:defIdx),
+    words:words.map(w=>w.w),
+    types, roles,
+    combos:words.map(w=>w.combo||null),
+    parts: words.map(w=>(w.part===undefined?null:w.part)),
+  };
+}
+// テーマ(defIdx)から新しい4語のカードを引き直す（仕込みなしのランダム）
+function makeThemedCard(defIdx){
+  const def=CARD_DEFS[defIdx]; const slots=[]; const used=new Set();
+  while(slots.length<4){
+    const role=pick(def.draw); const w=pick(POOL[role]);
+    if(!used.has(w)){ slots.push({role,w}); used.add(w); }
+  }
+  return mkCard(shuffle(slots), defIdx);
+}
+function resetTimer(){ const el=document.getElementById('timer'); el.textContent='40'; el.className=''; }
+function startTimer(){
+  const el=document.getElementById('timer'); clearInterval(timerId);
+  timerId=setInterval(()=>{
+    timeLeft--; el.textContent=timeLeft;
+    if(timeLeft<=7) el.className='danger'; else if(timeLeft<=20) el.className='warn';
+    if(timeLeft<=0){ clearInterval(timerId); endGame(); }
+  },1000);
+}
+function sw(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); }
+
+// ════════════ SCORING ════════════
+// 句点（区切り）で複数の文に分け、各文を評価して合算する。
+// 各文は2軸で採点し高い方を採用：
+//   A) 想定解（謝罪/転嫁/改善/はぐらかし）の再現度 …完璧なら最高得点
+//   B) 会話的な日本語としての自然さ              …型に依らず自然なら高得点
+function evaluate(items){
+  // 句点で分割（区切りトークンを境にセグメント化）
+  const segs=[]; let cur=[];
+  items.forEach(it=>{ if(it.brk){ if(cur.length){segs.push(cur);cur=[];} } else cur.push(it); });
+  if(cur.length) segs.push(cur);
+
+  const n = items.filter(it=>!it.brk).length;
+  if(segs.length===0) return {score:0, good:[], bad:[], star:[], hasParticleError:false, n};
+
+  const good=[], bad=[], star=[];
+  let pErr=false; const segScores=[];
+  const multi = segs.length>=2;
+
+  segs.forEach((segCards, si)=>{
+    const seq = segCards.map(c=>({w:aw(c), role:ar(c), combo:acombo(c), part:apart(c)}));
+    const label = multi ? `${si+1}文目: ` : '';
+
+    // A：想定解との一致度
+    const words = seq.map(s=>s.w);
+    let bestA=0;
+    for(const ans of currentAnswers) bestA = Math.max(bestA, matchScore(words, ans.map(t=>t.w)));
+    // B：自然さ
+    const nat = naturalScore(seq, multi);
+    let s = nat.score;
+    nat.good.forEach(g=>good.push({pts:g.pts,msg:label+g.msg}));
+    nat.bad.forEach(b=>bad.push({pts:b.pts,msg:label+b.msg}));
+    nat.star.forEach(t=>star.push({pts:t.pts,msg:label+t.msg}));
+    if(nat.hasParticleError) pErr=true;
+    if(bestA > s){
+      star.push({pts:bestA-s, msg:label+'言い訳として非常に筋が通っていて、強い説得力があります。'});
+      s = bestA;
+    }
+    // 熟語コンボ加点
+    for(let i=0;i<seq.length-1;i++){
+      if(seq[i].combo && seq[i+1].combo===seq[i].combo && seq[i].part===0 && seq[i+1].part===1){
+        s += 12; star.push({pts:12, msg:label+`熟語「${seq[i].w}${seq[i+1].w}」が決まりました。好印象です。`}); i++;
+      }
+    }
+    segScores.push(Math.max(0, Math.min(100, s)));
+  });
+
+  // 合算：各文の平均。複数文がいずれも筋が通っていれば加点（最大+8）
+  let score = segScores.reduce((a,b)=>a+b,0)/segScores.length;
+  if(multi){
+    const solid = segScores.filter(v=>v>=60).length;
+    if(solid>=2){ const bonus=Math.min(8, 4*(solid-1)); score+=bonus;
+      star.push({pts:bonus, msg:`${solid}つの文を続けて、丁寧に説明できています。`}); }
+  }
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  return {score, good, bad, star, hasParticleError:pErr, n};
+}
+
+// 想定解トークン列との一致度（完全一致=100、部分一致は順序を保った被覆率で算出）
+function matchScore(words, ans){
+  if(words.length===ans.length && words.every((w,i)=>w===ans[i])) return 100;
+  const cov = lcsLen(words, ans) / ans.length;     // 順序を保った被覆率
+  const extra = Math.max(0, words.length - ans.length);
+  let s = Math.pow(cov, 1.3) * 100 - 7 * extra;
+  return Math.max(0, Math.min(98, Math.round(s)));
+}
+function lcsLen(a, b){
+  const dp = Array.from({length:a.length+1}, ()=>new Array(b.length+1).fill(0));
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++)
+    dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1]+1 : Math.max(dp[i-1][j], dp[i][j-1]);
+  return dp[a.length][b.length];
+}
+
+// 会話的な日本語としての自然さ＋助詞コロケーション
+//  pred  = 接続的な述語（〜て/で/ず：後ろに節が続けられる、言いかけにもなる）
+//  TERM  = 言い切り（apo/imp/end）：1文に1つだけ。重ねると不自然（ます＋ます 等）
+function naturalScore(seq, multi){
+  const n=seq.length; let score=50;
+  const good=[], bad=[], star=[]; let pErr=false;
+  const add=(p,m)=>{ score+=p; good.push({pts:p,msg:m}); };
+  const sub=(p,m,e)=>{ score-=p; bad.push({pts:-p,msg:m}); if(e) pErr=true; };
+  const last=seq[n-1];
+  const TERM = new Set(['apo','imp','end']);          // 言い切り（終止）
+  const ENDING = r => r==='pred' || TERM.has(r);      // 述語系全般
+
+  // ── 助詞で始める ──
+  if(seq[0].role==='p')
+    sub(22, `「${seq[0].w}」のような助詞から言い訳を始めるのは不自然です。`, true);
+
+  // ── 隣接の不自然さ（厳しめ） ──
+  let collocOK=false, sit='';
+  for(let i=1;i<n;i++){
+    const p=seq[i-1], c=seq[i];
+    // 助詞の前後
+    if(c.role==='p'){
+      if(p.role==='p') sub(18,`助詞「${p.w}」「${c.w}」が連続していて不自然です。`,true);
+      else if(ENDING(p.role)) sub(20,`言い切り「${p.w}」のあとに助詞「${c.w}」は続きません。`,true);
+    }
+    // コロケーション：名詞＋助詞を、続く述語の文脈も見て判定
+    if(p.role==='n' && c.role==='p'){
+      const nounOK = allowedP(p.w).includes(c.w);
+      // この名詞句が係る述語を探す（言い切りが来たら打ち切り）
+      let predW=null;
+      for(let k=i+1;k<n;k++){ if(seq[k].role==='pred'){ predW=seq[k].w; break; } if(TERM.has(seq[k].role)) break; }
+      const predSet = predW ? PRED_CASE[predW] : null;
+      if(!nounOK){
+        sub(16, `「${p.w}」に助詞「${c.w}」は不自然です。「${p.w}${allowedP(p.w)[0]}」のような言い方が自然です。`, true);
+      } else if(predSet && !predSet.includes(c.w)){
+        sub(14, `「${p.w}${c.w}…${predW}」は文脈的に不自然です。「${p.w}${predSet[0]}${predW}」のほうが自然です。`, true);
+      } else {
+        if(!collocOK){ collocOK=true; sit=p.w+c.w; }
+      }
+    }
+    // 言い切りの重複（ます＋ます／おります＋ます 等）
+    if(TERM.has(c.role) && TERM.has(p.role))
+      sub(20, `「${p.w}」「${c.w}」と言い切りが重なっています。1つの文に言い切りは1つです（区切るなら「。」を使いましょう）。`, true);
+    // 文末専用語(end)が述語・助詞のあとに付く（遅れまして+ます／を+です 等）
+    if(c.role==='end' && (p.role==='pred'||p.role==='p'))
+      sub(18, `「${p.w}${c.w}」は繋がりません。「${c.w}」は名詞などのあとで使います。`, true);
+    // 名詞の連続
+    if(p.role==='n'&&c.role==='n') sub(6,`「${p.w}」「${c.w}」と名詞が続くなら、間に助詞があると自然です。`);
+  }
+
+  // ── 言い切りが文の途中にある（後ろにまだ言葉が続く） ──
+  for(let i=0;i<n-1;i++){
+    if(TERM.has(seq[i].role))
+      sub(12, `「${seq[i].w}」で一度言い切ったあとに言葉が続いています。文を「。」で区切りましょう。`, false);
+  }
+
+  // ── 助詞で終わる：会話的に許せる（で/って/から/ので/が）以外は減点 ──
+  const softEnd = ['で','って','から','ので','けど','し','が'];
+  const hardEnd = ['を','に','は','と','の','まで'];
+  if(last.role==='p' && hardEnd.includes(last.w))
+    sub(8, `「${last.w}」で終わると言いかけのようで、少し不自然です。`);
+
+  // ── 会話的な「言い訳の流れ」を加点 ──
+  const lastDouble = n>=2 && TERM.has(last.role) && TERM.has(seq[n-2].role); // 末尾が二重言い切り
+  const lastBrokenEnd = n>=2 && last.role==='end' && (seq[n-2].role==='pred'||seq[n-2].role==='p'); // 遅れまして+ます 等
+  const endsNatural = !lastDouble && !lastBrokenEnd && ( ENDING(last.role)
+                   || (last.role==='p' && softEnd.includes(last.w)) || last.role==='dodge' );
+  const hasOpener  = ['op','dodge'].includes(seq[0].role);
+  const hasApology = seq.some(s=>s.role==='apo'||APOLOGY.has(s.w));
+  const hasImprove = seq.some(s=>s.role==='imp');
+  const hasBlame   = seq.some(s=>s.role==='blame');
+
+  if(hasOpener)  add(6,  `「${seq[0].w}」と切り出していて、会話の入り方が自然です。`);
+  if(collocOK)   add(18, `「${sit}」のように、名詞に合った助詞で状況を説明できています。`);
+  if(endsNatural)add(16, `「${last.w}」で結んでいて、話としてまとまっています。`);
+  if(collocOK && endsNatural){ score+=10; star.push({pts:10, msg:'状況の説明から結びまで、言い訳の流れが自然にできています。'}); }
+  if(hasApology) add(10, '謝罪や反省の姿勢が伝わり、上司の心証が良くなります。');
+  if(hasImprove) add(8,  '今後の対応・挽回策を示せていて、前向きな印象です。');
+  if(hasBlame && endsNatural) add(6, '責任の所在に触れつつ、話を成立させています。');
+
+  // ── 長さ ──
+  // 「申し訳ありません」「以後気をつけます」等は単独で完結する文。前後に別の文がある(multi)場合や
+  // それ自体が言い切りの場合は、短さの減点を入れない。
+  const selfComplete = n===1 && TERM.has(seq[0].role);
+  if(n===1 && !multi && !selfComplete) sub(6, 'ひと言だけでは言い訳として少し弱いです。');
+  else if(n>=7) sub(14, '一文に詰め込みすぎです。区切るか、要点を絞りましょう。');
+
+  return {score, good, bad, star, hasParticleError:pErr};
+}
+
+function gradeLetter(s){
+  if(s>=90) return {l:'S', c:'#f0c040'};
+  if(s>=80) return {l:'A', c:'#5dd6a0'};
+  if(s>=68) return {l:'B', c:'#7ec8e3'};
+  if(s>=52) return {l:'C', c:'#c0a0e0'};
+  if(s>=35) return {l:'D', c:'#e0a060'};
+  return {l:'E', c:'#e07070'};
+}
+
+// ════════════ AI採点モード ════════════
+function toggleLLM(){ llmMode=!llmMode; localStorage.setItem('iiwakeLLM', llmMode?'1':'0'); updateLLMBtn(); }
+function updateLLMBtn(){
+  const b=document.getElementById('llm-toggle'); if(!b) return;
+  b.textContent = `🤖 AI採点モード：${llmMode?'ON':'OFF'}`;
+  b.classList.toggle('on', llmMode);
+}
+
+// 無料・キーレスのテキストAI（Pollinations）で言い訳を採点。失敗時は null を返す。
+async function judgeWithLLM(question, excuse){
+  const sys = 'あなたは日本語にうるさい中年の課長です。部下が上司の詰めに返した「言い訳」を採点します。\n'
+    + '採点方針:\n'
+    + '- 教科書的な完全さは不要。会話的・口語的な日本語なら自然とみなす（例:「実は家族が急病で」のような言いさしもOK）。\n'
+    + '- 助詞のコロケーションの誤り（例:「渋滞を反省」「電車に遅れる」）、助詞の連続、「〜しておりますます」のような言い切りの重複は厳しく減点する。\n'
+    + '- 言い訳として筋が通っているか（謝罪・状況説明・責任・挽回・はぐらかし等）も評価する。\n'
+    + '必ず次のJSONだけを返答（前後に文章を付けない）:\n'
+    + '{"score": 0〜100の整数, "comment": "課長口調の短い一言", "good": ["良かった点(日本語,最大3)"], "bad": ["不自然な点や助詞の誤りを具体的に(日本語,最大4)"]}';
+  const usr = `お題（上司の詰め）:「${question}」\n部下の言い訳:「${excuse}」`;
+  try{
+    const ctrl=new AbortController(); const tid=setTimeout(()=>ctrl.abort(), 20000);
+    const res=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+      body:JSON.stringify({ model:'openai', temperature:0.4,
+        seed:Math.floor(Math.random()*1e6),
+        messages:[{role:'system',content:sys},{role:'user',content:usr}] })
+    });
+    clearTimeout(tid);
+    if(!res.ok) return null;
+    const raw = await res.text();
+    let content = raw;
+    try{ const d=JSON.parse(raw);
+      content = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || d.response || raw;
+    }catch(_){ /* プレーンテキスト応答ならそのまま使う */ }
+    return parseJudge(content);
+  }catch(e){ return null; }
+}
+function parseJudge(txt){
+  try{
+    const m=String(txt).match(/\{[\s\S]*\}/); if(!m) return null;
+    const o=JSON.parse(m[0]);
+    if(typeof o.score!=='number' || isNaN(o.score)) return null;
+    const arr=x=>Array.isArray(x)?x.map(String).filter(s=>s.trim()):[];
+    return { score:Math.max(0,Math.min(100,Math.round(o.score))),
+      comment:String(o.comment||'').slice(0,140),
+      good:arr(o.good).slice(0,3), bad:arr(o.bad).slice(0,4) };
+  }catch(e){ return null; }
+}
+// LLM結果を評価オブジェクト形式に変換（ルール採点の枚数nは流用）
+function mergeLLM(llm, ruleEv){
+  return { score:llm.score, n:ruleEv.n, hasParticleError:false, comment:llm.comment,
+    good:llm.good.map(m=>({msg:m})), bad:llm.bad.map(m=>({msg:m})), star:[] };
+}
+
+// ════════════ END / RESULT ════════════
+function endGame(){
+  clearInterval(timerId);
+  isDone=true;
+  resultCards=[...sentence];
+  const text = sentenceText();
+  const ruleEv = evaluate(sentence);
+
+  sw('result-screen');
+  document.getElementById('result-screen').scrollTop=0;
+
+  if(llmMode && text){
+    showJudging(text);
+    judgeWithLLM(topic.q, text).then(llm=>{
+      if(llm) finalizeResult(mergeLLM(llm, ruleEv), text, {used:true});
+      else    finalizeResult(ruleEv, text, {failed:true});
+    });
+  }else{
+    finalizeResult(ruleEv, text, null);
+  }
+}
+
+// 採点中の待機表示（テキストは出さず、課長が考えているタイピング演出のみ）
+function showJudging(text){
+  document.getElementById('result-thread').innerHTML =
+    chatBubble('boss','課長・黒岩','👨‍🦲', escapeHtml(topic.q)) +
+    chatBubble('player','あなた','🧑', `<span class="msg-txt excuse">${escapeHtml(text)}</span>`) +
+    chatBubble('boss','課長・黒岩','👨‍🦲', '<span class="typing"><span></span><span></span><span></span></span>');
+  const badge=document.getElementById('grade-badge'); badge.style.background='#444';
+  document.getElementById('grade-letter').textContent='';
+  document.getElementById('grade-score').textContent='';
+  const vt=document.getElementById('verdict-title'); vt.textContent=''; vt.className='';
+  document.getElementById('verdict-sub').textContent='';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('final-summary').style.display='none';
+  document.querySelectorAll('#result-acts .btn').forEach(b=>b.disabled=true);
+}
+
+// 最終的な採点結果を描画（ルール採点 / AI採点 共通）
+function finalizeResult(ev, text, llmInfo){
+  const n = ev.n;
+  const cleared = ev.score>=68 && n>=2;    // B判定(68点)以上で許される
+
+  // 上司コメント（AIの文章は使わず、常にスコアに応じた課長らしい定型文）
+  let bossTxt;
+  if(n===0)            bossTxt='……黙り込むとはいい度胸だ。それで済むと思っているのか？';
+  else if(n===1)       bossTxt='もっと言うことはないのかね？それだけでは話にならんよ。';
+  else if(n>=8)        bossTxt='何を長々としゃべっておるんだ！要点を簡潔に言いたまえ。';
+  else if(cleared)     bossTxt = ev.score>=88
+        ? 'ふむ…見事だ。筋の通った言い訳だな。今回は不問にしてやろう。'
+        : 'なるほど、一応の筋は通っている。…まあいい、今回は許そう。';
+  else if(ev.hasParticleError) bossTxt='助詞の使い方がなっとらん！それでは日本語として通じんよ。出直してこい。';
+  else if(ev.score>=55) bossTxt='まあ…あと一歩だな。もう少し筋を通せば許してやらんこともない。';
+  else if(ev.score>=38) bossTxt='なんだその言い訳は。全くなっとらん。やり直しだ。';
+  else                  bossTxt='話にならん！日本語を一から勉強し直してこい！';
+  lastBoss={txt:bossTxt, cleared};
+
+  // セッション集計
+  totalScore += ev.score;
+  if(cleared) totalClear++;
+  updateSession();
+
+  // ── チャットの流れを再現 ──
+  document.getElementById('result-thread').innerHTML =
+    chatBubble('boss','課長・黒岩','👨‍🦲', escapeHtml(topic.q)) +
+    chatBubble('player','あなた','🧑',
+      `<span class="msg-txt excuse">${text? escapeHtml(text) : '（無言…）'}</span>`) +
+    chatBubble('boss','課長・黒岩','👨‍🦲', escapeHtml(bossTxt));
+
+  // ── 判定バッジ ──
+  const g = gradeLetter(ev.score);
+  const badge=document.getElementById('grade-badge');
+  badge.style.background=g.c;
+  document.getElementById('grade-letter').textContent=g.l;
+  document.getElementById('grade-score').textContent=ev.score+'点';
+  const vt=document.getElementById('verdict-title');
+  vt.textContent = cleared ? '🎉 クリア！許してもらえた' : '✕ 許してもらえず…';
+  vt.className = cleared ? 'clear' : 'fail';
+  const tag = llmInfo && llmInfo.used ? '　・　🤖AI採点'
+            : llmInfo && llmInfo.failed ? '　・　⚠️AI採点に失敗→簡易採点' : '';
+  document.getElementById('verdict-sub').textContent =
+    `${round}問目 / 3　・　このターン ${ev.score}点（${g.l}判定）${tag}`;
+
+  // ── フィードバック ──
+  const ptsTag=(p,sign)=> (typeof p==='number') ? `<span class="pts">${sign}${Math.abs(p)}</span>` : '<span class="pts"></span>';
+  const fb=document.getElementById('feedback');
+  fb.innerHTML='';
+  if(ev.star && ev.star.length){
+    fb.innerHTML+='<h3>★ ボーナス</h3>';
+    ev.star.forEach(s=>fb.innerHTML+=`<div class="fb-item star">${ptsTag(s.pts,'+')}<span>${escapeHtml(s.msg)}</span></div>`);
+  }
+  if(ev.good && ev.good.length){
+    fb.innerHTML+='<h3>◎ 良かった点</h3>';
+    ev.good.forEach(it=>fb.innerHTML+=`<div class="fb-item good">${ptsTag(it.pts,'+')}<span>${escapeHtml(it.msg)}</span></div>`);
+  }
+  if(ev.bad && ev.bad.length){
+    fb.innerHTML+='<h3>△ 改善点（学習ポイント）</h3>';
+    ev.bad.forEach(it=>fb.innerHTML+=`<div class="fb-item bad">${ptsTag(it.pts,'')}<span>${escapeHtml(it.msg)}</span></div>`);
+  }
+  fb.innerHTML += `<div class="tip-box"><b>📘 今日のワンポイント</b><br>
+    名詞には<b>相性のよい助詞</b>があります。「渋滞<b>で</b>／渋滞<b>に</b>」は自然でも「渋滞<b>を</b>」は不自然。<br>
+    また<b>言い切りは1文に1つ</b>。「〜しております<b>ます</b>」のように重ねると不自然です（2文にするなら「。」で区切る）。<br>
+    会話的でOK（「実は家族<b>が</b>急病で…」のような言いかけも自然）。切り口は謝罪・転嫁・挽回・はぐらかし、どれでも筋が通ればクリアです。</div>`;
+
+  // ── 3問終了なら最終結果 ──
+  const fin=document.getElementById('final-summary');
+  const nextBtn=document.getElementById('next-btn');
+  if(round>=3){
+    fin.style.display='block';
+    document.getElementById('final-total').innerHTML=`${totalScore}<span>/300点</span>`;
+    const rk = rankComment(totalScore, totalClear);
+    document.getElementById('final-rank').textContent=rk.title;
+    document.getElementById('final-rank').style.color=rk.color;
+    document.getElementById('final-detail').textContent=`クリア ${totalClear}/3　平均 ${Math.round(totalScore/3)}点　— ${rk.comment}`;
+    document.getElementById('yamada-final').innerHTML =
+      chatBubble('mate','山田（同期）','😏', escapeHtml(yamadaComment(totalScore, totalClear)));
+    nextBtn.textContent='もう一度（最初から）';
+    showFinalImage(totalScore);   // 合計点に応じた結果イラストを自動表示
+  }else{
+    fin.style.display='none';
+    nextBtn.textContent=`次の問題へ（${round+1}問目）`;
+  }
+
+  document.querySelectorAll('#result-acts .btn').forEach(b=>b.disabled=false);
+  document.getElementById('result-screen').scrollTop=0;
+}
+
+// ════════════ 結果イラスト（合計点に応じた固定6段階） ════════════
+// 同じプロンプト＋固定シードなので、各段階は毎回同じ絵柄になります（都度生成ではなく「用意」）
+const IMG_BASE = 'chubby balding overweight middle-aged Japanese boss wearing round glasses and a business suit, '
+  + 'in a Japanese corporate office with cubicles and computers, anime manga illustration style, '
+  + 'expressive faces, detailed linework, cinematic composition, high quality';
+const IMG_TIERS = [
+  { min:270, seed:11001, cap:'😎 完全勝利 — 課長も思わず感心した。',
+    p:'the boss is smiling warmly and patting a confident young employee on the shoulder, both look satisfied, bright cheerful atmosphere' },
+  { min:230, seed:22002, cap:'😏 見事に回避 — 詰めを華麗にかわした！',
+    p:'the boss raises an eyebrow looking mildly impressed, the young employee gives a calm confident smile, relieved positive atmosphere' },
+  { min:190, seed:33003, cap:'😮‍💨 ひと安心 — なんとか切り抜けた…！',
+    p:'the boss calms down and reluctantly nods, the young employee secretly exhales in relief wiping sweat, the tension is easing' },
+  { min:150, seed:44004, cap:'😐 渋々容認 — 課長は渋々引き下がった。',
+    p:'the boss sighs and waves a hand dismissively with a slightly displeased face, the young employee bows apologetically' },
+  { min:90,  seed:55005, cap:'😠 お説教タイム — 厳しい小言は続く…',
+    p:'the boss frowns sternly and lectures with a pointing finger, the young nervous employee bows deeply, tense awkward mood' },
+  { min:0,   seed:66006, cap:'🤬 大激怒 — 課長は烈火のごとく怒り狂った…！',
+    p:'the boss is absolutely furious, red face, shouting and slamming the desk with both hands, papers flying, the terrified young employee cowers' },
+];
+function showFinalImage(total){
+  const tier = IMG_TIERS.find(t=>total>=t.min) || IMG_TIERS[IMG_TIERS.length-1];
+  document.getElementById('final-image').style.display='block';
+  document.getElementById('fimg-caption').textContent=tier.cap;
+  const status=document.getElementById('fimg-status');
+  const img=document.getElementById('fimg');
+  status.style.display='flex';
+  img.classList.remove('loaded');
+  const prompt = `${tier.p}. ${IMG_BASE}`;
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}`
+    +`?model=flux-pro&width=512&height=512&nologo=true&seed=${tier.seed}`;
+  img.onload=()=>{ img.classList.add('loaded'); status.style.display='none'; };
+  img.onerror=()=>{ status.textContent='⚠️ イラストの読み込みに失敗しました'; status.style.display='flex'; };
+  img.src=url;
+}
+
+function chatBubble(role,name,av,inner){
+  return `<div class="msg">
+    <div class="msg-av ${role}">${av}</div>
+    <div class="msg-body">
+      <div class="msg-hdr"><span class="msg-name ${role}">${name}</span><span class="msg-time">今日 9:00</span></div>
+      <div class="msg-txt">${inner}</div>
+    </div></div>`;
+}
+function rankComment(total, clears){
+  if(clears===3 && total>=255) return {title:'🏆 言い訳マスター', color:'#f0c040', comment:'もはや何があっても生き残れる。'};
+  if(total>=210)               return {title:'🥇 ベテラン社員',   color:'#5dd6a0', comment:'上司もたじろぐ言い訳力。'};
+  if(total>=150)               return {title:'🥈 中堅社員',       color:'#7ec8e3', comment:'なかなかの世渡り上手。'};
+  if(total>=90)                return {title:'🥉 一般社員',       color:'#c0a0e0', comment:'まだまだ詰めが甘い。修行あるのみ。'};
+  return {title:'😱 始末書コース', color:'#e07070', comment:'…明日からの態度を改めなさい。'};
+}
+function yamadaComment(total, clears){
+  if(clears===3)   return 'おいおい、3回とも切り抜けたのか！？さすがだな、完全に見直したぜ。今度コツ教えてくれよ。';
+  if(total>=210)   return 'うまいこと切り抜けたみたいだな。やるじゃないか。あの課長を黙らせるとは大したもんだ。';
+  if(total>=150)   return 'ふぅ…なんとか首の皮一枚つながったって感じか。まあ、無事でなにより。';
+  if(total>=90)    return 'おいおい、大丈夫かよ…。課長、まだ奥でぶつぶつ言ってたぞ。次は気をつけろよ。';
+  return '…お前、しばらく課長に近づかない方がいいぞ。マジで。一緒に謝りに行ってやろうか？';
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ════════════ RENDER ════════════
+function renderAll(){ renderSentence(); renderHand(); updatePreview(); }
+
+// 文の区切り（。）を反映したテキストを作る
+function sentenceText(){
+  let s=''; sentence.forEach((it,i)=>{ s += it.brk ? '。' : aw(it); });
+  return s.replace(/。+$/,'。').replace(/^。/,'');
+}
+function cardCount(){ return sentence.filter(it=>!it.brk).length; }
+
+function updatePreview(){
+  const el=document.getElementById('preview-bubble');
+  const text=sentenceText();
+  if(text){ el.textContent=text; el.className=''; }
+  else { el.textContent='（言い訳を並べてください…）'; el.className='ph'; }
+  document.getElementById('usedcount').textContent = cardCount()+' 枚使用';
+}
+function renderSentence(){
+  const a=document.getElementById('sentence-area'), ph=document.getElementById('sent-ph');
+  a.innerHTML=''; a.appendChild(ph);
+  ph.style.display=sentence.length?'none':'block';
+  sentence.forEach(it=>a.appendChild(it.brk ? buildBreakChip(it) : buildCard(it,true)));
+}
+// 句点チップ（文の区切り）
+function buildBreakChip(item){
+  const el=document.createElement('div');
+  el.className='brk-chip';
+  el.innerHTML='<div class="bar"></div><div class="maru">。</div>';
+  const rm=document.createElement('button'); rm.className='rmbtn'; rm.textContent='✕';
+  rm.title='区切りを削除';
+  rm.addEventListener('click',e=>{ e.stopPropagation(); if(isDone)return;
+    const i=sentence.findIndex(s=>s.id===item.id); if(i>=0){ sentence.splice(i,1); renderAll(); } });
+  el.appendChild(rm);
+  return el;
+}
+// 句点ボタン：末尾（または現在の並びの最後）に文の区切りを追加
+function addBreak(){
+  if(isDone) return;
+  if(cardCount()===0) return;                       // 空では区切らない
+  const lastIt=sentence[sentence.length-1];
+  if(!lastIt || lastIt.brk) return;                 // 連続した区切りは不可
+  sentence.push({id:'brk'+(uid++), brk:true});
+  renderAll();
+}
+function renderHand(){
+  const a=document.getElementById('hand-area'); a.innerHTML='';
+  hand.forEach(c=>a.appendChild(buildCard(c,false)));
+}
+function wordFont(len, active){
+  let f = len<=2?13 : len<=4?11 : len<=6?9.5 : len<=8?8 : len<=10?7 : 6.2;
+  if(active) f += 0.8;
+  return f.toFixed(1)+'px';
+}
+function buildCard(card,inSent){
+  const el=document.createElement('div');
+  el.className=`card t-${card.dom}`+(inSent?' in-sentence':'')
+    +(redrawMode&&!inSent&&redrawsLeft>0?' redraw-target':'');
+  el.dataset.id=card.id;
+  const tb=document.createElement('div'); tb.className='tbanner'; tb.textContent=card.dom; el.appendChild(tb);
+  const ch=document.createElement('div'); ch.className='ch'; el.appendChild(ch);
+  const cv=document.createElement('div'); cv.className='cv'; el.appendChild(cv);
+  const ri=document.createElement('div'); ri.className='ri'; ri.textContent='↻'; el.appendChild(ri);
+  POS.forEach((pos,i)=>{
+    const w=document.createElement('div');
+    const isAct=(i===card.rot);
+    w.className='word '+pos+(isAct?' active':'')+(card.combos[i]?' combo-word':'');
+    w.textContent=card.words[i];
+    w.style.fontSize=wordFont(card.words[i].length, isAct);
+    el.appendChild(w);
+  });
+  el.addEventListener('click',e=>{
+    if(isDone||e.target.classList.contains('rmbtn'))return;
+    if(redrawMode && !inSent){ redrawCard(card); return; }   // 引き直しモード中は引き直す
+    card.rot=(card.rot+1)%4; renderAll();
+  });
+  el.draggable=!isDone;
+  el.addEventListener('dragstart',e=>{ e.dataTransfer.setData('cid',card.id);
+    e.dataTransfer.effectAllowed='move'; setTimeout(()=>el.classList.add('dragging'),0); });
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  if(inSent){
+    el.addEventListener('dragover',e=>{ e.preventDefault(); el.style.outline='2px solid var(--purple)'; });
+    el.addEventListener('dragleave',()=>{ el.style.outline=''; });
+    el.addEventListener('drop',e=>{ e.preventDefault(); e.stopPropagation(); el.style.outline='';
+      const cid=+e.dataTransfer.getData('cid'); if(cid===card.id)return;
+      mvToSent(cid, sentence.findIndex(c=>c.id===card.id)); });
+    const rm=document.createElement('button'); rm.className='rmbtn'; rm.textContent='✕';
+    rm.addEventListener('click',e=>{ e.stopPropagation(); if(!isDone)mvToHand(card.id); });
+    el.appendChild(rm);
+  }
+  return el;
+}
+const sa=document.getElementById('sentence-area');
+sa.addEventListener('dragover',e=>{ e.preventDefault(); sa.classList.add('drag-over'); });
+sa.addEventListener('dragleave',e=>{ if(!sa.contains(e.relatedTarget))sa.classList.remove('drag-over'); });
+sa.addEventListener('drop',e=>{ e.preventDefault(); sa.classList.remove('drag-over');
+  mvToSent(+e.dataTransfer.getData('cid'), sentence.length); });
+
+// ════════════ MOVEMENT ════════════
+function pull(id){
+  let card, hi=hand.findIndex(c=>c.id===id), si=sentence.findIndex(c=>c.id===id);
+  if(hi!==-1)[card]=hand.splice(hi,1); else if(si!==-1)[card]=sentence.splice(si,1);
+  return card;
+}
+function mvToSent(id,idx){ if(isDone)return; const c=pull(id); if(!c)return;
+  sentence.splice(Math.min(idx,sentence.length),0,c); renderAll(); }
+function mvToHand(id){ if(isDone)return; const c=pull(id); if(!c)return; hand.push(c); renderAll(); }
+
+// ════════════ UTILS ════════════
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ════════════ 起動演出 ════════════
+updateLLMBtn();   // 保存済みのAI採点モードをボタンに反映
+(function boot(){
+  const sub=document.querySelector('#boot-sub');
+  const msgs=['サーバーに接続しています…','メッセージを同期中…','課長がオンラインになりました'];
+  let i=0;
+  const tick=setInterval(()=>{ i++; if(i<msgs.length) sub.textContent=msgs[i]; }, 650);
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>{
+      clearInterval(tick);
+      document.getElementById('boot').classList.add('hide');
+      document.getElementById('app').classList.add('ready');
+    }, 2100);
+  });
+})();
+</script>
+</body>
+</html>
